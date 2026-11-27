@@ -159,5 +159,19 @@
       });
     });
   </script>
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://qijqheqavfafjqlfezvp.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Kg3HgfXpkV-RgqsDnn3nPg_BX-_mnq4";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("Koneksi Supabase siap digunakan.");
+</script>
+
 </body>
 </html>
