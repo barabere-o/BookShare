@@ -173,5 +173,93 @@
   console.log("Koneksi Supabase siap digunakan.");
 </script>
 
+<section id="auth" style="max-width:420px;margin:40px auto;padding:25px;background:white;border-radius:15px;border:1px solid #eee;">
+  <h2 style="color:#526b55;">Selamat Datang di BookShare</h2>
+  <p>Masuk atau buat akun untuk mulai berbagi buku.</p>
+
+  <div id="authForms">
+    <input id="authName" type="text" placeholder="Nama lengkap (untuk daftar)" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;">
+    <input id="authEmail" type="email" placeholder="Email" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;">
+    <input id="authPassword" type="password" placeholder="Password" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;">
+
+    <button onclick="registerBookShare()" style="width:100%;padding:13px;background:#526b55;color:white;border:0;border-radius:8px;margin-top:10px;">Daftar Akun</button>
+    <button onclick="loginBookShare()" style="width:100%;padding:13px;background:#e9eee3;color:#39483b;border:0;border-radius:8px;margin-top:9px;">Login</button>
+    <p id="authMessage" style="font-size:14px;"></p>
+  </div>
+
+  <div id="loggedInArea" style="display:none;">
+    <p id="welcomeUser"></p>
+    <button onclick="logoutBookShare()" style="padding:12px;background:#526b55;color:white;border:0;border-radius:8px;">Logout</button>
+  </div>
+</section>
+
+<script>
+async function registerBookShare() {
+  const name = document.getElementById("authName").value.trim();
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  if (!name || !email || !password) {
+    message.textContent = "Lengkapi nama, email, dan password.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: { data: { full_name: name } }
+  });
+
+  message.textContent = error
+    ? error.message
+    : "Pendaftaran berhasil. Periksa email untuk konfirmasi jika diminta.";
+}
+
+async function loginBookShare() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const message = document.getElementById("authMessage");
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  showBookShareUser(data.user);
+}
+
+async function logoutBookShare() {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    document.getElementById("authMessage").textContent = error.message;
+    return;
+  }
+  document.getElementById("authForms").style.display = "block";
+  document.getElementById("loggedInArea").style.display = "none";
+}
+
+function showBookShareUser(user) {
+  document.getElementById("authForms").style.display = "none";
+  document.getElementById("loggedInArea").style.display = "block";
+  document.getElementById("welcomeUser").textContent =
+    "Halo, " + (user.user_metadata.full_name || user.email) + "!";
+}
+
+async function checkBookShareLogin() {
+  const { data } = await supabaseClient.auth.getSession();
+  if (data.session) showBookShareUser(data.session.user);
+}
+
+checkBookShareLogin();
+</script>
+</body>
+</html>
+
 </body>
 </html>
