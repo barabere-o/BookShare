@@ -292,6 +292,7 @@ checkBookShareLogin();
 </section>
 
 <script>
+
 document.getElementById("addBookForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
@@ -306,6 +307,41 @@ document.getElementById("addBookForm").addEventListener("submit", async function
     return;
   }
 
+  const file = document.getElementById("bookCover").files[0];
+  let coverUrl = null;
+
+  if (file) {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      message.textContent = "Gunakan foto JPG, PNG, atau WEBP.";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      message.textContent = "Ukuran foto maksimal 5 MB.";
+      return;
+    }
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = `${userData.user.id}/${Date.now()}-${safeName}`;
+
+    const { error: uploadError } = await supabaseClient.storage
+      .from("book-covers")
+      .upload(path, file);
+
+    if (uploadError) {
+      message.textContent = "Gagal mengunggah foto: " + uploadError.message;
+      return;
+    }
+
+    const { data: urlData } = supabaseClient.storage
+      .from("book-covers")
+      .getPublicUrl(path);
+
+    coverUrl = urlData.publicUrl;
+  }
+
   const { error } = await supabaseClient
     .from("books")
     .insert({
@@ -314,6 +350,7 @@ document.getElementById("addBookForm").addEventListener("submit", async function
       author: document.getElementById("bookAuthor").value.trim(),
       category: document.getElementById("bookCategory").value.trim(),
       description: document.getElementById("bookDescription").value.trim(),
+      cover_url: coverUrl,
       status: "available"
     });
 
@@ -325,6 +362,7 @@ document.getElementById("addBookForm").addEventListener("submit", async function
   message.textContent = "Buku berhasil ditambahkan!";
   document.getElementById("addBookForm").reset();
 });
+
 </script>
 </body>
 </html>
