@@ -258,8 +258,67 @@ async function checkBookShareLogin() {
 
 checkBookShareLogin();
 </script>
-</body>
-</html>
 
+<section id="addBook" style="max-width:600px;margin:40px auto;padding:25px;background:white;border:1px solid #eee;border-radius:15px;">
+  <h2 style="color:#526b55;">📚 Tambahkan Buku</h2>
+  <p>Bagikan buku milikmu agar bisa dibaca orang lain.</p>
+
+  <form id="addBookForm">
+    <input id="bookTitle" type="text" placeholder="Judul buku" required
+      style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;">
+
+    <input id="bookAuthor" type="text" placeholder="Nama penulis" required
+      style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;">
+
+    <input id="bookCategory" type="text" placeholder="Kategori buku"
+      style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;">
+
+    <textarea id="bookDescription" placeholder="Deskripsi buku"
+      style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:7px;min-height:90px;"></textarea>
+
+    <button type="submit"
+      style="width:100%;padding:13px;background:#526b55;color:white;border:0;border-radius:8px;cursor:pointer;">
+      Simpan Buku
+    </button>
+  </form>
+
+  <p id="addBookMessage"></p>
+</section>
+
+<script>
+document.getElementById("addBookForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const message = document.getElementById("addBookMessage");
+  message.textContent = "Menyimpan buku...";
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    message.textContent = "Silakan login terlebih dahulu.";
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("books")
+    .insert({
+      owner_id: userData.user.id,
+      title: document.getElementById("bookTitle").value.trim(),
+      author: document.getElementById("bookAuthor").value.trim(),
+      category: document.getElementById("bookCategory").value.trim(),
+      description: document.getElementById("bookDescription").value.trim(),
+      status: "available"
+    });
+
+  if (error) {
+    message.textContent = "Gagal menyimpan buku: " + error.message;
+    return;
+  }
+
+  message.textContent = "Buku berhasil ditambahkan!";
+  document.getElementById("addBookForm").reset();
+});
+</script>
 </body>
 </html>
