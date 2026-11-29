@@ -137,8 +137,8 @@
     search.addEventListener("input", function () {
       const keyword = this.value.toLowerCase();
       document.querySelectorAll(".book").forEach(book => {
-        book.style.display = book.innerText.toLowerCase().includes(keyword)
-          ? "block" : "none";
+       book.style.display = book.innerText.toLowerCase().includes(keyword)
+  ? "" : "none";
       });
     });
   </script>
