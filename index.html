@@ -405,12 +405,16 @@ async function loadBooks() {
 
     const author = document.createElement("p");
     author.textContent = book.author;
-
+const description = document.createElement("p");
+description.textContent = book.description || "Belum ada deskripsi.";
+description.style.fontSize = "13px";
+description.style.lineHeight = "1.6";
+description.style.color = "#667267";
     const tag = document.createElement("span");
     tag.className = "tag";
     tag.textContent = book.category || "Umum";
 
-    article.append(cover, title, author, tag);
+    article.append(cover, title, author, description, tag);
     bookList.appendChild(article);
   });
 }
