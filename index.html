@@ -116,31 +116,14 @@
   </section>
 
   <main id="koleksi">
-    <h2>Jelajahi Koleksi Buku</h2>
-    <p>Temukan bacaan baru dari sesama pecinta buku.</p>
-    <input class="search" id="search" type="text" placeholder="Cari judul atau penulis buku...">
+  <h2>Jelajahi Koleksi Buku</h2>
+  <p>Temukan bacaan baru dari sesama pecinta buku.</p>
+  <input class="search" id="search" type="text" placeholder="Cari judul atau penulis buku...">
 
-    <div class="books" id="bookList">
-      <article class="book">
-        <div class="cover">📖</div>
-        <h3>Laskar Pelangi</h3>
-        <p>Andrea Hirata</p>
-        <span class="tag">Novel</span>
-      </article>
-      <article class="book">
-        <div class="cover">🌿</div>
-        <h3>Bumi</h3>
-        <p>Tere Liye</p>
-        <span class="tag">Fantasi</span>
-      </article>
-      <article class="book">
-        <div class="cover">✨</div>
-        <h3>Negeri 5 Menara</h3>
-        <p>Ahmad Fuadi</p>
-        <span class="tag">Inspirasi</span>
-      </article>
-    </div>
-  </main>
+  <div class="books" id="bookList">
+    <p>Memuat daftar buku...</p>
+  </div>
+</main>
 
   <section id="tentang" style="padding: 20px 8% 45px;">
     <h2>Tentang BookShare</h2>
@@ -360,9 +343,67 @@ document.getElementById("addBookForm").addEventListener("submit", async function
   }
 
   message.textContent = "Buku berhasil ditambahkan!";
-  document.getElementById("addBookForm").reset();
+document.getElementById("addBookForm").reset();
+await loadBooks();
 });
+async function loadBooks() {
+  const bookList = document.getElementById("bookList");
 
+  bookList.innerHTML = "<p>Memuat daftar buku...</p>";
+
+  const { data: books, error } = await supabaseClient
+    .from("books")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    bookList.innerHTML = "<p>Gagal memuat buku: " + error.message + "</p>";
+    return;
+  }
+
+  if (!books || books.length === 0) {
+    bookList.innerHTML = "<p>Belum ada buku yang tersedia.</p>";
+    return;
+  }
+
+  bookList.innerHTML = "";
+
+  books.forEach(book => {
+    const article = document.createElement("article");
+    article.className = "book";
+
+    const cover = document.createElement("div");
+    cover.className = "cover";
+
+    if (book.cover_url) {
+      const img = document.createElement("img");
+      img.src = book.cover_url;
+      img.alt = "Sampul " + book.title;
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      img.style.borderRadius = "8px";
+      cover.appendChild(img);
+    } else {
+      cover.textContent = "📖";
+    }
+
+    const title = document.createElement("h3");
+    title.textContent = book.title;
+
+    const author = document.createElement("p");
+    author.textContent = book.author;
+
+    const tag = document.createElement("span");
+    tag.className = "tag";
+    tag.textContent = book.category || "Umum";
+
+    article.append(cover, title, author, tag);
+    bookList.appendChild(article);
+  });
+}
+
+loadBooks();
 </script>
 </body>
 </html>
