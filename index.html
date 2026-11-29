@@ -106,18 +106,32 @@
       .hero img { width: 100px; }
       main { padding: 30px 6%; }
     }
+          main { padding: 30px 6%; }
+    }
+
+    /* Pengaturan perpindahan halaman */
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
   </style>
 </head>
 <body>
   <header>
     <div class="logo">BookShare 📚</div>
     <nav>
-      <a href="#beranda">Beranda</a>
-      <a href="#koleksi">Koleksi Buku</a>
-      <a href="#tentang">Tentang</a>
-    </nav>
+  <a href="#beranda" onclick="showPage('homePage')">Beranda</a>
+  <a href="#koleksi" onclick="showPage('homePage')">Koleksi Buku</a>
+  <a href="#tentang" onclick="showPage('homePage')">Tentang</a>
+  <a href="#akun" onclick="showPage('accountPage')">Akun</a>
+  <a href="#tambah-buku" onclick="showPage('addBookPage')">Tambah Buku</a>    
+</nav>
   </header>
-
+<div class="page active" id="homePage">
   <section class="hero" id="beranda">
     <div>
       <h1>Berbagi Buku,<br>Membuka Dunia Baru.</h1>
@@ -135,7 +149,7 @@
   <div class="books" id="bookList">
     <p>Memuat daftar buku...</p>
   </div>
-    <div id="bookDetail" style="display:none;"></div>
+ 
 </main>
 
   <section id="tentang" style="padding: 20px 8% 45px;">
@@ -144,6 +158,11 @@
   </section>
 
   <footer>© 2026 BookShare. Berbagi Buku, Berbagi Pengetahuan.</footer>
+  </div>
+
+<section class="page" id="detailPage">
+  <div id="bookDetail" style="display:none;"></div>
+</section>
 
   <script>
     const search = document.getElementById("search");
@@ -168,7 +187,7 @@
 
   console.log("Koneksi Supabase siap digunakan.");
 </script>
-
+<div class="page" id="accountPage">
 <section id="auth" style="max-width:420px;margin:40px auto;padding:25px;background:white;border-radius:15px;border:1px solid #eee;">
   <h2 style="color:#526b55;">Selamat Datang di BookShare</h2>
   <p>Masuk atau buat akun untuk mulai berbagi buku.</p>
@@ -188,7 +207,7 @@
     <button onclick="logoutBookShare()" style="padding:12px;background:#526b55;color:white;border:0;border-radius:8px;">Logout</button>
   </div>
 </section>
-
+</div>
 <script>
 async function registerBookShare() {
   const name = document.getElementById("authName").value.trim();
@@ -254,7 +273,7 @@ async function checkBookShareLogin() {
 
 checkBookShareLogin();
 </script>
-
+<div class="page" id="addBookPage">
 <section id="addBook" style="max-width:600px;margin:40px auto;padding:25px;background:white;border:1px solid #eee;border-radius:15px;">
   <h2 style="color:#526b55;">📚 Tambahkan Buku</h2>
   <p>Bagikan buku milikmu agar bisa dibaca orang lain.</p>
@@ -286,7 +305,7 @@ checkBookShareLogin();
 
   <p id="addBookMessage"></p>
 </section>
-
+</div>
 <script>
 
 document.getElementById("addBookForm").addEventListener("submit", async function(event) {
@@ -425,7 +444,7 @@ description.style.color = "#667267";
 }
 function showBookDetail(book) {
   const detail = document.getElementById("bookDetail");
-
+showPage("detailPage");
   detail.style.display = "block";
 
   detail.innerHTML = `
@@ -441,12 +460,21 @@ function showBookDetail(book) {
       <p>${book.description || "Belum ada deskripsi."}</p>
       <p><strong>Status:</strong> ${book.status || "Tidak diketahui"}</p>
 
-      <button onclick="document.getElementById('bookDetail').style.display='none'"
+<button onclick="showPage('homePage'); document.getElementById('bookDetail').style.display='none'"
         style="padding:10px 18px; background:#526b55; color:white; border:0; border-radius:8px; cursor:pointer;">
-        Tutup Detail
-      </button>
+        Kembali ke Beranda
+</button>
     </div>
   `;
+}
+  function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  document.getElementById(pageId).classList.add("active");
+
+  window.scrollTo(0, 0);
 }
 loadBooks();
 </script>
